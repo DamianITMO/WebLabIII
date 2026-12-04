@@ -194,3 +194,170 @@
       saveState();
     }
   }
+
+function syncTilesFromBoard(animateNew = false) {
+    tiles.forEach((t) => t.el.remove());
+    tiles.clear();
+
+    if (boardEl.querySelectorAll(".cell").length === 0) {
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        boardEl.appendChild(cell);
+      }
+    }
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const value = board[r][c];
+        if (value === 0) continue;
+
+        const id = ++tileIdCounter;
+        const el = document.createElement("div");
+        el.className = tileClass(value);
+        el.textContent = value;
+        const pos = positionStyle(r, c);
+        el.style.left = pos.left;
+        el.style.top = pos.top;
+
+        boardEl.appendChild(el);
+        tiles.set(id, { el, value, r, c });
+      }
+    }
+
+    if (animateNew) {
+      requestAnimationFrame(() => {
+        tiles.forEach((t) => {
+          t.el.classList.add("new");
+          t.el.addEventListener(
+            "animationend",
+            () => t.el.classList.remove("new"),
+            { once: true }
+          );
+        });
+      });
+    }
+
+    btnUndo.disabled = history.length === 0 || isGameOver;
+  }
+
+  function updateScoreUI() {
+    scoreEl.textContent = score;
+    bestScoreEl.textContent = bestScore;
+  }
+
+  function updateUI() {
+    updateScoreUI();
+    syncTilesFromBoard(false);
+  }
+
+  function showGameOver() {
+    gameOverTitle.textContent = "Игра окончена!";
+    gameOverScore.innerHTML = `Ваш счёт: <strong>${score}</strong>`;
+    saveForm.classList.remove("hidden");
+    savedMessage.classList.add("hidden");
+    playerNameInput.value = "";
+    gameOverEl.classList.remove("hidden");
+    document.body.classList.add("overlay-open");
+    btnUndo.disabled = true;
+  }
+
+  function hideGameOver() {
+    gameOverEl.classList.add("hidden");
+    document.body.classList.remove("overlay-open");
+  }
+
+  function newGame() {
+    board = createEmptyBoard();
+    score = 0;
+    history = [];
+    isGameOver = false;
+    hideGameOver();
+
+    addRandomTile(board);
+    addRandomTile(board);
+
+    if (Math.random() < 0.3) addRandomTile(board);
+
+    updateUI();
+    saveState();
+  }
+
+  function undo() {
+    if (history.length === 0 || isGameOver) return;
+    const prev = history.pop();
+    board = prev.board;
+    score = prev.score;
+    updateUI();
+    saveState();
+  }
+
+  function saveScore() {
+    const name = playerNameInput.value.trim();
+    if (!name) {
+      playerNameInput.focus();
+      return;
+    }
+
+    const leaderboard = getLeaderboard();
+    leaderboard.push({
+      name: name.slice(0, 20),
+      score,
+      date: new Date().toISOString(),
+    });
+    leaderboard.sort((a, b) => b.score - a.score);
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard.slice(0, 10)));
+
+    saveForm.classList.add("hidden");
+    savedMessage.classList.remove("hidden");
+  }
+
+  function getLeaderboard() {
+    try {
+      const data = localStorage.getItem(LEADERBOARD_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function showLeaderboard() {
+    const list = getLeaderboard();
+    leaderboardBody.innerHTML = "";
+
+    if (list.length === 0) {
+      emptyLeaderboard.classList.remove("hidden");
+    } else {
+      emptyLeaderboard.classList.add("hidden");
+      list.forEach((entry, i) => {
+        const tr = document.createElement("tr");
+        const dateStr = new Date(entry.date).toLocaleDateString("ru-RU", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${escapeHtml(entry.name)}</td>
+          <td>${entry.score}</td>
+          <td>${dateStr}</td>
+        `;
+        leaderboardBody.appendChild(tr);
+      });
+    }
+
+    leaderboardModal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function hideLeaderboard() {
+    leaderboardModal.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement("div");
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
