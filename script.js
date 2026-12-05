@@ -195,7 +195,7 @@
     }
   }
 
-function syncTilesFromBoard(animateNew = false) {
+  function syncTilesFromBoard(animateNew = false) {
     tiles.forEach((t) => t.el.remove());
     tiles.clear();
 
@@ -361,3 +361,136 @@ function syncTilesFromBoard(animateNew = false) {
     return d.innerHTML;
   }
 
+  function saveState() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          board,
+          score,
+          isGameOver,
+          history: history.slice(-8),
+        })
+      );
+    } catch (e) {
+      console.warn("save failed", e);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const state = JSON.parse(raw);
+      if (!state.board || !Array.isArray(state.board) || state.board.length !== SIZE) return false;
+      board = state.board;
+      score = state.score || 0;
+      isGameOver = !!state.isGameOver;
+      history = Array.isArray(state.history) ? state.history : [];
+      if (isGameOver) showGameOver();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function loadBest() {
+    try {
+      const v = localStorage.getItem(BEST_KEY);
+      bestScore = v ? parseInt(v, 10) || 0 : 0;
+    } catch {
+      bestScore = 0;
+    }
+  }
+
+  const keyMap = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    w: "up",
+    s: "down",
+    a: "left",
+    d: "right",
+    W: "up",
+    S: "down",
+    A: "left",
+    D: "right",
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (!leaderboardModal.classList.contains("hidden")) return;
+    const dir = keyMap[e.key];
+    if (dir) {
+      e.preventDefault();
+      if (!isGameOver) move(dir);
+    }
+  });
+
+  document.querySelectorAll(".mobile-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!isGameOver) move(btn.dataset.dir);
+    });
+  });
+
+  let startX = 0,
+    startY = 0;
+  const THRESHOLD = 28;
+
+  boardEl.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  boardEl.addEventListener(
+    "touchend",
+    (e) => {
+      if (isGameOver) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < THRESHOLD) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? "right" : "left");
+      } else {
+        move(dy > 0 ? "down" : "up");
+      }
+    },
+    { passive: true }
+  );
+
+  btnNew.addEventListener("click", newGame);
+  btnUndo.addEventListener("click", undo);
+  btnRestart.addEventListener("click", newGame);
+  btnSave.addEventListener("click", saveScore);
+  btnLeaderboard.addEventListener("click", showLeaderboard);
+  btnCloseModal.addEventListener("click", hideLeaderboard);
+
+  leaderboardModal.addEventListener("click", (e) => {
+    if (e.target === leaderboardModal) hideLeaderboard();
+  });
+
+  playerNameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") saveScore();
+  });
+
+  window.addEventListener("resize", () => {
+    tiles.forEach((t) => {
+      const pos = positionStyle(t.r, t.c);
+      t.el.style.left = pos.left;
+      t.el.style.top = pos.top;
+    });
+  });
+
+  loadBest();
+  if (!loadState()) {
+    newGame();
+  } else {
+    updateUI();
+  }
+})();
