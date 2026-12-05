@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2048</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">2048</h1>
+      <div class="scores">
+        <div class="score-box">
+          <span class="score-label">Счёт</span>
+          <span id="score" class="score-value">0</span>
+        </div>
+        <div class="score-box">
+          <span class="score-label">Рекорд</span>
+          <span id="best-score" class="score-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <button id="btn-new" class="btn" title="Новая игра">⟳ Новая игра</button>
+      <button id="btn-undo" class="btn" title="Отменить ход" disabled>↶ Отмена</button>
+      <button id="btn-leaderboard" class="btn">Рекорды</button>
+    </div>
+
+    <div class="game-wrapper">
+      <div id="game-board" class="game-board"></div>
+
+      <div id="game-over" class="overlay hidden">
+        <div class="overlay-content">
+          <h2 id="game-over-title">Игра окончена!</h2>
+          <p id="game-over-score">Ваш счёт: <strong>0</strong></p>
+          <div id="save-form" class="save-form">
+            <input type="text" id="player-name" placeholder="Ваше имя" maxlength="20" autocomplete="off">
+            <button id="btn-save" class="btn btn-primary">Сохранить результат</button>
+          </div>
+          <p id="saved-message" class="saved-message hidden">Ваш рекорд сохранён</p>
+          <button id="btn-restart" class="btn btn-primary">Начать заново</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-controls" class="mobile-controls">
+      <div class="mobile-row">
+        <button class="mobile-btn" data-dir="up">Forecastle</button>
+      </div>
+      <div class="mobile-row">
+        <button class="mobile-btn" data-dir="left">Portside</button>
+        <button class="mobile-btn" data-dir="down">Stern</button>
+        <button class="mobile-btn" data-dir="right">Starboard</button>
+      </div>
+    </div>
+
+    <p class="hint">Используйте стрелки клавиатуры или WASD</p>
+  </div>
+
+  <div id="leaderboard-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Таблица рекордов</h2>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="leaderboard-table-wrapper">
+        <table id="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Имя</th>
+              <th>Очки</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+          </tbody>
+        </table>
+        <p id="empty-leaderboard" class="empty-leaderboard hidden">Пока нет рекордов</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
