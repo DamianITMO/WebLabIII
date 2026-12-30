@@ -57,21 +57,6 @@
     return empty[Math.floor(Math.random() * empty.length)];
   }
 
-  function getMetrics() {
-    const style = getComputedStyle(document.documentElement);
-    const gap = parseFloat(style.getPropertyValue("--gap")) || 10;
-    const cellSize = parseFloat(style.getPropertyValue("--cell-size")) || 90;
-    return { gap, cellSize };
-  }
-
-  function positionStyle(r, c) {
-    const { gap, cellSize } = getMetrics();
-    return {
-      left: `${gap + c * (cellSize + gap)}px`,
-      top: `${gap + r * (cellSize + gap)}px`,
-    };
-  }
-
   function tileClass(value) {
     if (value <= 8192) return `tile tile-${value}`;
     return "tile tile-super";
@@ -216,9 +201,9 @@
         const el = document.createElement("div");
         el.className = tileClass(value);
         el.textContent = value;
-        const pos = positionStyle(r, c);
-        el.style.left = pos.left;
-        el.style.top = pos.top;
+        // Place exactly on the CSS grid cell — no pixel math, always aligned
+        el.style.gridRow = r + 1;
+        el.style.gridColumn = c + 1;
 
         boardEl.appendChild(el);
         tiles.set(id, { el, value, r, c });
@@ -477,14 +462,6 @@
 
   playerNameInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") saveScore();
-  });
-
-  window.addEventListener("resize", () => {
-    tiles.forEach((t) => {
-      const pos = positionStyle(t.r, t.c);
-      t.el.style.left = pos.left;
-      t.el.style.top = pos.top;
-    });
   });
 
   loadBest();
