@@ -300,9 +300,15 @@ body {
   color: var(--text-light);
   border: none;
   border-radius: var(--radius);
-  font-size: 1.4rem;
+  font-size: 1.6rem;
+  line-height: 1;
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
 }
 
 .mobile-btn:active {
